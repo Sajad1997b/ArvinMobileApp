@@ -1,0 +1,124 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E2B3C">
+<link rel="icon" href="icon-192.png"><title>حسابداری آروین</title>
+<style>
+:root{--n:#1E2B3C;--g:#B29166;--gd:#8F7249;--bg:#F2F2F3;--l:#DADCE0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Vazirmatn,Tahoma,sans-serif;font-size:16px;line-height:1.6;background:var(--bg);color:var(--n);padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+header{background:var(--n);color:#fff;height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 14px 0;position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;border-bottom:3px solid var(--g)}
+header img{width:32px;height:32px;border-radius:8px}header b{flex:1;font-size:17px}
+#bk{background:rgba(255,255,255,.14);padding:6px 14px;border-radius:20px;font-size:14px;cursor:pointer}
+main{padding:14px;max-width:640px;margin:0 auto}
+.c{background:#fff;border:1px solid var(--l);border-radius:14px;padding:14px;margin-bottom:10px}
+.c[onclick]{cursor:pointer}.c[onclick]:active{background:#f7f3ec;border-color:var(--g)}
+.r{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.m{color:#6b7280;font-size:14px}.chip{display:inline-block;background:#f1ebe0;color:var(--gd);border-radius:20px;padding:0 10px;font-size:13px}
+input,select,textarea,button{font:inherit;width:100%;min-height:48px;padding:11px 14px;border:1.5px solid var(--l);border-radius:12px;background:#fff;color:var(--n)}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--g);box-shadow:0 0 0 3px rgba(178,145,102,.25)}
+input[readonly]{background:#ececee;color:#6b7280}
+label{display:block;margin:14px 0 5px;font-size:14px;font-weight:bold}
+button{font-weight:bold;cursor:pointer}button:active{transform:scale(.98)}
+button.p{background:var(--n);color:#fff;border-color:var(--n)}button.a{background:var(--g);color:#fff;border-color:var(--g)}
+.row{display:flex;gap:10px;margin:12px 0 0}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}
+.tiles div{background:var(--bg);border-radius:10px;padding:8px 4px;text-align:center;font-size:13px;color:#6b7280}.tiles b{display:block;font-size:15px}
+.hero{text-align:center;padding:12px 0 8px}.hero img{width:76px;height:76px;border-radius:20px}.hero h2{margin:8px 0 2px}
+.empty{text-align:center;color:#6b7280;padding:40px 10px}
+.fab{position:fixed;bottom:calc(78px + env(safe-area-inset-bottom));left:16px;width:auto;border-radius:28px;padding:0 22px;box-shadow:0 4px 14px rgba(30,43,60,.3);z-index:4}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;background:#fff;border-top:1px solid var(--l);padding-bottom:env(safe-area-inset-bottom)}
+nav button{border:0;border-top:3px solid transparent;border-radius:0;background:none;min-height:64px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:#6b7280}
+nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav .on{color:var(--gd);border-top-color:var(--g)}
+#bar{display:none;position:sticky;top:calc(56px + env(safe-area-inset-top));z-index:4;padding:8px 14px;background:var(--bg)}
+.pos{color:#2E7D32}.neg{color:#B3261E}
+#t{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));left:12px;right:12px;background:var(--n);color:#fff;padding:14px;border-radius:12px;border-right:4px solid var(--g);display:none;z-index:9}
+</style></head><body>
+<header><img src="icon-192.png" alt=""><b id="h">حسابداری آروین</b><span id="bk" style="display:none" onclick="V=V.back||{t:'orders'};go()">→ بازگشت</span></header>
+<div id="t"></div><div id="bar"><button class="a" onclick="act(push)">ذخیره تغییرات روی گیت‌هاب</button></div><main id="app"></main>
+<nav id="nav" style="display:none"><button data-t=orders onclick="V={t:'orders'};go()"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>سفارش‌ها</button><button data-t=accts onclick="V={t:'accts'};go()"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg>حساب‌ها</button><button data-t=sync onclick="V={t:'sync'};go()"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4M4 5v3h3M4 13a8 8 0 0 0 14 4M20 19v-3h-3"/></svg>همگام‌سازی</button></nav>
+<script src="scrypt.js"></script><script src="sql-wasm.js"></script>
+<script>
+const $=s=>document.querySelector(s),enc=new TextEncoder,dec=new TextDecoder,subtle=crypto.subtle;
+const cat=(...a)=>{const o=new Uint8Array(a.reduce((s,x)=>s+x.length,0));let p=0;for(const x of a){o.set(x,p);p+=x.length}return o};
+const tob64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const fromb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const aes=(k,u)=>subtle.importKey('raw',k,'AES-GCM',false,u);
+async function enc_(k,d){const n=rnd(12);return cat(new Uint8Array([65,49]),n,new Uint8Array(await subtle.encrypt({name:'AES-GCM',iv:n},await aes(k,['encrypt']),d)))}
+async function dec_(k,b){if(b[0]!=65||b[1]!=49)throw Error('فایل رمزشده نامعتبر است');try{return new Uint8Array(await subtle.decrypt({name:'AES-GCM',iv:b.slice(2,14)},await aes(k,['decrypt']),b.slice(14)))}catch{throw Error('رمز اشتباه است یا فایل خراب شده')}}
+async function cid(k,d){const h=await subtle.importKey('raw',k,{name:'HMAC',hash:'SHA-256'},false,['sign']);return[...new Uint8Array(await subtle.sign('HMAC',h,d))].map(x=>x.toString(16).padStart(2,'0')).join('')}
+// ---- ذخیره امن (IndexedDB) + قفل اثر انگشت (WebAuthn)
+const idb=new Promise(r=>{const q=indexedDB.open('arvin',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>r(q.result)});
+const kv=async(m,k,v)=>{const d=await idb;return new Promise(r=>{const t=d.transaction('k',m=='get'?'readwrite':'readwrite').objectStore('k'),q=m=='get'?t.get(k):m=='del'?t.delete(k):t.put(v,k);q.onsuccess=()=>r(q.result)})};
+const pk=(cred,ext)=>navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{id:cred,type:'public-key'}],userVerification:'required',extensions:ext}});
+async function wrapKey(mode,cred){
+ if(mode=='prf'){const r=await pk(cred,{prf:{eval:{first:enc.encode('arvin-wrap')}}}),f=r.getClientExtensionResults().prf?.results?.first;if(!f)throw Error('PRF');return aes(new Uint8Array(await subtle.digest('SHA-256',f)),['encrypt','decrypt'])}
+ await pk(cred);return kv('get','wk')}
+async function lockSave(){
+ const cred=new Uint8Array((await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'Arvin'},user:{id:rnd(16),name:'arvin',displayName:'arvin'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},extensions:{prf:{}}}})).rawId);
+ let mode='prf',k;try{k=await wrapKey('prf',cred)}catch{mode='lock';k=await subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);await kv('put','wk',k)}
+ const iv=rnd(12),data=new Uint8Array(await subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(JSON.stringify(S))));
+ await kv('put','cfg',{cred,mode,iv,data});return mode}
+async function unlock(c){const k=await wrapKey(c.mode,c.cred);S=JSON.parse(dec.decode(await subtle.decrypt({name:'AES-GCM',iv:c.iv},k,c.data)))}
+// ---- گیت‌هاب
+let S,D,M,N,HEAD,TREE,F,V={t:'orders'},dirty=0,SQL;
+const GH=async(m,p,b,raw)=>{const r=await fetch('https://api.github.com/repos/'+S.repo+p,{method:m,headers:{Authorization:'Bearer '+S.token,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json'},body:(m==='GET'||m==='HEAD'||!b)?undefined:JSON.stringify(b)});
+ if(!r.ok)throw Error(r.status==401?'توکن نامعتبر یا منقضی است':r.status==404?'مخزن پیدا نشد':'خطای گیت‌هاب '+r.status);return raw?new Uint8Array(await r.arrayBuffer()):r.json()};
+async function remote(){S.br=(await GH('GET','')).default_branch;const ref=await GH('GET','/git/ref/heads/'+S.br);HEAD=ref.object.sha;const cm=await GH('GET','/git/commits/'+HEAD);TREE=cm.tree.sha;
+ F={};(await GH('GET','/git/trees/'+TREE+'?recursive=1')).tree.forEach(e=>e.type=='blob'&&(F[e.path]=e.sha))}
+const blob=sha=>GH('GET','/git/blobs/'+sha,0,1);
+async function pull(){await remote();const key=fromb64(S.key),vs=Object.keys(F).filter(p=>/^versions\/\d{6}_/.test(p)).sort();if(!vs.length)throw Error('هنوز نسخه‌ای روی مخزن نیست');
+ const p=vs.pop();M=JSON.parse(dec.decode(await dec_(key,await blob(F[p]))));N=+p.slice(9,15);
+ D=new SQL.Database(await dec_(key,await blob(F['blobs/'+M.db+'.enc'])));dirty=0}
+async function push(){const key=fromb64(S.key),ref=await GH('GET','/git/ref/heads/'+S.br);
+ if(ref.object.sha!=HEAD)throw Error('نسخه جدیدتری روی گیت‌هاب هست. از «همگام‌سازی» دوباره دریافت کنید (تغییرات این صفحه از بین می‌رود).');
+ const db=D.export(),dh=await cid(key,db),now=new Date(),ts=now.toISOString().replace(/[-:]|\.\d+/g,''),n=N+1;
+ M={...M,time:now.toISOString(),db:dh,dbd:'pwa:'+dh};const size=db.length+M.files.reduce((s,e)=>s+e.s,0);
+ const bl=async d=>(await GH('POST','/git/blobs',{content:tob64(d),encoding:'base64'})).sha;
+ const tree=[{path:'blobs/'+dh+'.enc',sha:await bl(await enc_(key,db))},{path:`versions/${String(n).padStart(6,'0')}_${ts}_${size}.enc`,sha:await bl(await enc_(key,enc.encode(JSON.stringify(M))))}].map(e=>({...e,mode:'100644',type:'blob'}));
+ const t=await GH('POST','/git/trees',{base_tree:TREE,tree}),c=await GH('POST','/git/commits',{message:'sync '+n,tree:t.sha,parents:[HEAD]});
+ await GH('PATCH','/git/refs/heads/'+S.br,{sha:c.sha});HEAD=c.sha;TREE=t.sha;N=n;dirty=0;toast('نسخه '+n+' ارسال شد ✓');go()}
+async function connect(repo,token,pw){S={repo:repo.trim().replace(/^(https?:\/\/)?(www\.)?github\.com\//,'').replace(/\.git$|\/$/g,''),token:token.trim()};
+ await remote();if(!F['meta.json'])throw Error('در این مخزن بکاپی نیست');const meta=JSON.parse(dec.decode(await blob(F['meta.json'])));
+ const key=await scrypt.scrypt(enc.encode(pw),fromb64(meta.salt),32768,8,1,32);
+ if(dec.decode(await dec_(key,fromb64(meta.check)))!='arvin-sync-check')throw Error('رمز اشتباه است');S.key=tob64(key);await pull();
+ toast(await lockSave()=='prf'?'قفل اثر انگشت (حالت قوی) فعال شد':'قفل اثر انگشت (قفل برنامه) فعال شد')}
+// ---- دیتابیس
+const q=(s,p=[])=>{const st=D.prepare(s);st.bind(p);const r=[];while(st.step())r.push(st.getAsObject());st.free();return r};
+const run=(s,p=[])=>{D.run(s,p);dirty=1};
+const U=()=>q("select value v from settings where key='currency'")[0]?.v=='rial'?10:1,fm=n=>(n*U()).toLocaleString('en-US'),cu=()=>U()==10?'ریال':'تومان';
+const today=()=>new Date().toLocaleDateString('fa-IR-u-nu-latn',{year:'numeric',month:'2-digit',day:'2-digit'}).replace(/-/g,'/');
+const no3=i=>String(i).padStart(3,'0'),lastId=()=>q('select last_insert_rowid() i')[0].i;
+// ---- رابط
+function toast(m){const t=$('#t');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',3500)}
+async function act(f,...a){try{await f(...a)}catch(e){toast(e.message||String(e))}}
+function go(){const a=$('#app'),v=V;$('#bar').style.display=dirty?'block':'none';$('#nav').style.display=D?'flex':'none';
+ $('#bk').style.display=v.back?'inline':'none';const tb=({orders:'orders',order:'orders',accts:'accts',sync:'sync'})[v.t]||(v.back&&v.back.t=='accts'?'accts':'orders');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==tb));scrollTo(0,0);$('#h').textContent=v.title||'حسابداری آروین';
+ if(!D&&v.t!='setup'&&v.t!='lock')return;a.innerHTML=({setup,lock,orders,order,accts,sync,form})[v.t]();if(v.t=='orders')list()}
+const setup=()=>`<div class=hero><img src=icon-192.png alt=""><h2>حسابداری آروین</h2><div class=m>اطلاعات شما رمزنگاری‌شده روی گیت‌هاب خودتان می‌ماند</div></div><div class=c><label style="margin-top:0">آدرس مخزن</label><input id=r dir=ltr placeholder="user/repo" autocapitalize=off autocomplete=off><div class=m>مثال: ali/arvin-data</div><label>توکن گیت‌هاب</label><input id=k dir=ltr type=password autocomplete=off><label>رمز رمزنگاری</label><input id=p type=password><div class=row><button class=p onclick="act(()=>connect($('#r').value,$('#k').value,$('#p').value).then(()=>{V={t:'orders'};go()}))">اتصال و فعال‌سازی اثر انگشت</button></div></div>`;
+const lock=()=>`<div class=hero style="padding-top:40px"><img src=icon-192.png alt=""><h2>حسابداری آروین</h2></div><div class=c style="text-align:center"><p>برای باز کردن، اثر انگشت را تأیید کنید</p><button class=p onclick="boot()">باز کردن با اثر انگشت</button><div class=row><button onclick="if(confirm('اتصال این گوشی پاک شود؟'))kv('del','cfg').then(()=>location.reload())">پاک کردن اتصال</button></div></div>`;
+function orders(){return`<input id=s type=search placeholder="جستجوی نام یا عنوان سفارش" value="${esc(V.s)}" oninput="V.s=this.value;list()"><div id=l style="margin-top:12px"></div><button class="a fab" onclick="newOrder()">＋ سفارش جدید</button>`}
+function list(){const r=q("select * from orders where company||' '||title like ? order by id desc",['%'+(V.s||'')+'%']);$('#l').innerHTML=r.map(o=>`<div class=c onclick="V={t:'order',id:${o.id},back:{t:'orders'},title:'سفارش ${no3(o.id)}'};go()"><div class=r><b>${esc(o.company)}</b><b>${fm(o.income)} <span class=m>${cu()}</span></b></div><div class=m>${no3(o.id)} · ${esc(o.title)}</div><div class=r style="margin-top:6px"><span class=chip>${esc(o.status)}</span><span class=m>${esc(o.date)}</span></div></div>`).join('')||'<div class=empty>سفارشی پیدا نشد</div>'}
+function order(){const o=q('select * from orders where id=?',[V.id])[0],p=q('select p.*,a.name an from purchases p join accounts a on a.id=p.account_id where order_id=? order by no',[V.id]);
+ const out=p.filter(x=>x.kind=='out').reduce((s,x)=>s+x.amount,0);
+ return`<div class=c><b>${esc(o.company)}</b><div class=m>${esc(o.title)} · ${esc(o.date)} · ${esc(o.status)}</div><div class=tiles><div>درآمد<b>${fm(o.income)}</b></div><div>هزینه<b>${fm(out)}</b></div><div>سود<b class="${o.income-out>=0?'pos':'neg'}">${fm(o.income-out)}</b></div></div><div class=m>${esc(o.notes)}</div>
+ <div class=row><button onclick="editOrder(${o.id})">ویرایش سفارش</button><button class=a onclick="editItem(${o.id})">＋ آیتم</button></div></div>`+
+ p.map(x=>`<div class=c onclick="editItem(${o.id},${x.id})"><div class=r><b>آیتم ${x.no} · ${x.kind=='in'?'واریز':'پرداخت'}</b><span class="${x.kind=='in'?'pos':'neg'}">${fm(x.amount)}</span></div><div class=m>${esc(x.an)} · ${esc(x.date)} · ${esc(x.description)}</div></div>`).join('')}
+function accts(){return`<button class="a fab" onclick="editAcct()">＋ حساب جدید</button>`+q("select a.id,a.name,a.opening+coalesce(sum(case p.kind when 'in' then p.amount else -p.amount end),0) bal from accounts a left join purchases p on p.account_id=a.id group by a.id order by a.id").map(a=>`<div class=c onclick="editAcct(${a.id})"><div class=r><b>${esc(a.name)}</b><b class="${a.bal>=0?'pos':'neg'}">${fm(a.bal)} ${cu()}</b></div></div>`).join('')}
+const sync=()=>`<div class=c>نسخه بارگذاری‌شده: <b>${N}</b><br>مخزن: <span dir=ltr>${esc(S.repo)}</span><br>${dirty?'<b class=neg>تغییرات ارسال‌نشده دارید</b>':'همه چیز همگام است'}<div class=row><button class=p onclick="act(()=>dirty&&!confirm('تغییرات ارسال‌نشده از بین می‌رود. ادامه؟')?0:pull().then(()=>{toast('دریافت شد (نسخه '+N+')');go()}))">دریافت مجدد از گیت‌هاب</button></div></div>`;
+// فرم عمومی: t = text|area|m(مبلغ)|sel
+function form(){const v=V;return`<div class=c>`+v.F.map((f,i)=>{let x=v.v[f.k]??'';if(f.t=='m')x=x*U();return`<label>${f.l}${f.t=='m'?' ('+cu()+')':''}</label>`+(f.t=='sel'?`<select id=f${i}>${f.o.map(o=>`<option value="${esc(o[0])}" ${o[0]==x?'selected':''}>${esc(o[1])}</option>`)}</select>`:f.t=='area'?`<textarea id=f${i} rows=3>${esc(x)}</textarea>`:`<input id=f${i} value="${esc(x)}" ${f.ro?'readonly':''} ${f.t=='m'?'inputmode=decimal':''}>`)}).join('')+`<div class=row><button class=p onclick="submit()">ذخیره</button></div></div>`}
+function submit(){const v=V,o={};v.F.forEach((f,i)=>{let x=$('#f'+i).value;if(f.t=='m')x=Math.round((parseFloat(String(x).replace(/[,٬]/g,''))||0)/U());o[f.k]=x});try{v.save(o)}catch(e){return toast(/UNIQUE/.test(e.message)?'این نام تکراری است':e.message)}V=v.back;go()}
+const open=(title,F,vals,save,back)=>{V={t:'form',title,F,v:vals,save,back};go()};
+const stOpts=()=>q('select name from statuses order by sort,id').map(s=>[s.name,s.name]);
+function newOrder(){open('سفارش جدید',[{k:'company',l:'نام سفارش‌دهنده'},{k:'title',l:'عنوان'},{k:'date',l:'تاریخ'},{k:'status',l:'وضعیت',t:'sel',o:stOpts()},{k:'income',l:'درآمد',t:'m'},{k:'notes',l:'یادداشت',t:'area'}],{date:today(),income:0},o=>{if(!o.company.trim())throw Error('نام سفارش‌دهنده لازم است');run('insert into orders(company,title,date,status,income,notes) values(?,?,?,?,?,?)',[o.company,o.title,o.date,o.status,o.income,o.notes])},{t:'orders'})}
+function editOrder(id){const o=q('select * from orders where id=?',[id])[0];open('ویرایش سفارش '+no3(id),[{k:'company',l:'نام سفارش‌دهنده (فقط در برنامه رایانه قابل تغییر)',ro:1},{k:'title',l:'عنوان (فقط در برنامه رایانه قابل تغییر)',ro:1},{k:'date',l:'تاریخ'},{k:'status',l:'وضعیت',t:'sel',o:stOpts()},{k:'income',l:'درآمد',t:'m'},{k:'notes',l:'یادداشت',t:'area'}],o,x=>run('update orders set date=?,status=?,income=?,notes=? where id=?',[x.date,x.status,x.income,x.notes,id]),{t:'order',id,back:{t:'orders'},title:'سفارش '+no3(id)})}
+function editItem(oid,id){const x=id?q('select * from purchases where id=?',[id])[0]:{date:today(),kind:'out',amount:0},back={t:'order',id:oid,back:{t:'orders'},title:'سفارش '+no3(oid)};
+ open(id?'ویرایش آیتم':'آیتم جدید',[{k:'kind',l:'نوع',t:'sel',o:[['out','پرداخت از حساب'],['in','واریز به حساب']]},{k:'account_id',l:'حساب',t:'sel',o:q('select id,name from accounts').map(a=>[a.id,a.name])},{k:'date',l:'تاریخ'},{k:'amount',l:'مبلغ',t:'m'},{k:'description',l:'توضیحات',t:'area'}],x,o=>id?run('update purchases set kind=?,account_id=?,date=?,amount=?,description=? where id=?',[o.kind,+o.account_id,o.date,o.amount,o.description,id]):run('insert into purchases(order_id,no,kind,account_id,date,amount,description) values(?,?,?,?,?,?,?)',[oid,(q('select max(no) m from purchases where order_id=?',[oid])[0].m||0)+1,o.kind,+o.account_id,o.date,o.amount,o.description]),back)}
+function editAcct(id){const a=id?q('select * from accounts where id=?',[id])[0]:{opening:0};open(id?'ویرایش حساب':'حساب جدید',[{k:'name',l:'نام حساب'},{k:'opening',l:'موجودی اولیه',t:'m'}],a,o=>{if(!o.name.trim())throw Error('نام حساب لازم است');id?run('update accounts set name=?,opening=? where id=?',[o.name,o.opening,id]):run('insert into accounts(name,opening) values(?,?)',[o.name,o.opening])},{t:'accts'})}
+async function boot(){try{SQL=SQL||await initSqlJs({locateFile:f=>f});const c=await kv('get','cfg');if(!c){V={t:'setup'};return go()}V={t:'lock'};go();await unlock(c);toast('در حال دریافت…');await pull();V={t:'orders'};go()}catch(e){toast(e.message||String(e))}}
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+boot();
+</script></body></html>
